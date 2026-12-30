@@ -1149,12 +1149,13 @@ Item {
     property string url: ""
     property string path: ""
     property int epoch: 0
-    environment: ({ PIGEON_URL: Model.curlUrlConfig(url) })
+    environment: ({ PIGEON_AUTH: Model.previewAuth(server, url, authHeader), PIGEON_URL: Model.curlUrlConfig(url) })
     command: ["bash", "-c",
       'set -o pipefail; umask 077; max=$1; out=$2; '
       + '[[ -n ${PIGEON_URL:-} ]] || exit 1; exec 4< <(printf "%s" "$PIGEON_URL"); '
-      + 'curl -sS -f -g -L --max-redirs 3 --proto =http,https --proto-redir =http,https --connect-timeout 15 --max-time 60 --max-filesize "$max" -A "omarchy-pigeon/1.0" -K /dev/fd/4 '
-      + '| head -c "$(( max + 1 ))" > "$out.part" '
+      + 'args=(-sS -f -g -L --max-redirs 3 --proto =http,https --proto-redir =http,https --connect-timeout 15 --max-time 60 --max-filesize "$max" -A "omarchy-pigeon/1.0" -K /dev/fd/4); '
+      + 'if [[ -n ${PIGEON_AUTH:-} ]]; then exec 3< <(printf "Authorization: %s\\n" "$PIGEON_AUTH"); args+=(-H @/dev/fd/3); fi; '
+      + 'curl "${args[@]}" | head -c "$(( max + 1 ))" > "$out.part" '
       + '&& (( $(stat -c %s -- "$out.part") <= max )) && mv -f -- "$out.part" "$out" && exit 0; '
       + 'rm -f -- "$out.part"; exit 1',
       "pigeon-preview", String(Model.LIMITS.preview), path]

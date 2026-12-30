@@ -31,7 +31,7 @@ Only the latest release on `main` receives fixes.
 | Publish | Configured server only | Compose box or `omarchy-shell pigeon publish` |
 | Read sync clear | Configured server only | Marking a message read, only when `syncRead` is on |
 | Open link, open attachment, `view` action | Any `http` or `https` URL from the message | Only on click or keypress |
-| Image preview | Attachment URL from the message, fetched by `curl` without credentials | When a message with an image attachment is expanded |
+| Image preview | Attachment URL from the message, fetched by `curl` with the server's `Authorization` header only when the attachment URL has the same scheme, host and port as the configured server | When a message with an image attachment is expanded |
 | `http` action | Any `http` or `https` URL from the message | Only on click or keypress, and only when `allowHttpActions` is on |
 
 `curl` runs with `-g`, so `[]` and `{}` in a URL are sent as written and never expand into several requests.

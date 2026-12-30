@@ -450,6 +450,17 @@ test("previewUrl only passes http images within the size cap", () => {
   assert.equal(Model.previewUrl(null), "")
 })
 
+test("previewAuth sends credentials only to the configured server origin", () => {
+  assert.equal(Model.previewAuth("https://ntfy.example/", "https://ntfy.example/file/abc", "Bearer t"), "Bearer t")
+  assert.equal(Model.previewAuth("https://ntfy.example", "https://other.example/file/abc", "Bearer t"), "")
+  assert.equal(Model.previewAuth("https://ntfy.example", "http://ntfy.example/file/abc", "Bearer t"), "")
+  assert.equal(Model.previewAuth("https://ntfy.example:8443", "https://ntfy.example/file/abc", "Bearer t"), "")
+  assert.equal(Model.previewAuth("https://ntfy.example", "https://ntfy.example/file/abc", ""), "")
+  assert.equal(Model.previewAuth("http://ntfy.example", "http://ntfy.example/file/abc", "Bearer t"), "")
+  assert.equal(Model.previewAuth("http://127.0.0.1:2586", "http://127.0.0.1:2586/file/abc", "Bearer t"), "Bearer t")
+  assert.equal(Model.previewAuth("", "https://ntfy.example/file/abc", "Bearer t"), "")
+})
+
 test("relativeTime steps from now to minutes, hours, clock, yesterday, weekday and date", () => {
   const now = new Date(2026, 8, 9, 12, 0, 0)
   const nowMs = now.getTime()
