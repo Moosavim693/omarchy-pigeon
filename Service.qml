@@ -562,6 +562,9 @@ Item {
     case "clear":
       applyRemoteClear(parsed.sequenceId, parsed.topic)
       break
+    case "delete":
+      applyRemoteDelete(parsed.sequenceId, parsed.topic)
+      break
     case "exit":
       if (parsed.http) lastHttpCode = parsed.http
       break
@@ -932,6 +935,22 @@ Item {
       return copy
     })
     if (!changed) return
+    messages = next
+    for (var i = 0; i < ids.length; i++) dismissToastFor(ids[i])
+    recount()
+    scheduleSave()
+  }
+
+  function applyRemoteDelete(sequenceId, topic) {
+    if (!sequenceId || topics.indexOf(topic) === -1) return
+    var ids = []
+    var next = messages.filter(function(m) {
+      if (!m || m.topic !== topic || Model.sequenceOf(m) !== sequenceId) return true
+      ids.push(m.id)
+      return false
+    })
+    if (!ids.length) return
+    bury(ids)
     messages = next
     for (var i = 0; i < ids.length; i++) dismissToastFor(ids[i])
     recount()
