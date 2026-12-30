@@ -779,7 +779,7 @@ function parseStreamLine(line) {
   if (obj.event === "pigeon_exit") return { kind: "exit", http: Number(obj.http || 0) }
   if (obj.event === "pigeon_overflow") return { kind: "overflow", fatal: obj.fatal === true }
   if (obj.event === "message") return { kind: "message", data: obj }
-  if (obj.event === "open") return { kind: "open" }
+  if (obj.event === "open") return { kind: "open", time: Number(obj.time || 0) }
   if (obj.event === "keepalive") return { kind: "keepalive" }
   if (obj.event === "message_clear") return { kind: "clear", topic: String(obj.topic || ""), sequenceId: String(obj.sequence_id || "") }
   if (obj.event === "message_delete") return { kind: "delete", topic: String(obj.topic || ""), sequenceId: String(obj.sequence_id || "") }
