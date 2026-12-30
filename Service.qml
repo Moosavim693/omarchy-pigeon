@@ -255,6 +255,7 @@ Item {
   property bool forceBackfill: false
   property var streamCursors: ({})
   property double streamStartedAt: 0
+  property double streamOpenTime: 0
   property int lastHttpCode: 0
   property string lastHttpBody: ""
   property string lastStderr: ""
@@ -457,6 +458,7 @@ Item {
     for (var t in cursors) snap[t] = cursors[t]
     streamCursors = snap
     streamStartedAt = Date.now() / 1000
+    streamOpenTime = 0
     var since = Model.sinceParam(fresh ? 0 : oldest, backfill)
     lastHttpCode = 0
     lastHttpBody = ""
@@ -543,6 +545,7 @@ Item {
     var parsed = Model.parseStreamLine(line)
     switch (parsed.kind) {
     case "open":
+      streamOpenTime = parsed.time > 0 ? parsed.time : 0
       status = "connected"
       lastError = ""
       backoffMs = 2000
@@ -578,7 +581,8 @@ Item {
     var cursor = Number(cursors[topic] || 0)
     var time = Number(raw.time || 0)
     var snap = Number(streamCursors[topic] || 0)
-    var isNew = snap > 0 ? time > snap : time > streamStartedAt - 5
+    var baseline = streamOpenTime > 0 ? streamOpenTime : streamStartedAt
+    var isNew = snap > 0 ? time > snap : time > baseline - 5
     var own = isOwnMessage(raw)
     var msg = Model.normalizeMessage(raw, isNew && !own)
     if (!msg) return
