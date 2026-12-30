@@ -677,6 +677,13 @@ function previewUrl(att) {
   return curlUrlConfig(url) ? url : ""
 }
 
+function previewAuth(server, url, header) {
+  if (!header) return ""
+  var origin = serverOrigin(server)
+  if (!origin || origin !== serverOrigin(url)) return ""
+  return credentialsAllowed(url) ? header : ""
+}
+
 function pad2(n) { return (n < 10 ? "0" : "") + n }
 
 function relativeTime(unixSeconds, nowMs) {
